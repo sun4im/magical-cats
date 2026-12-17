@@ -1441,7 +1441,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   moveAction: {fileID: -1231359881448315296, guid: 399fe95a9076ee340a78f9aa24b32846, type: 3}
+  lookAction: {fileID: 1897614981862414191, guid: 399fe95a9076ee340a78f9aa24b32846, type: 3}
   moveSpeed: 3
+  playerCamera: {fileID: 330585546}
+  mouseSensitivity: 0.1
+  pitchLimit: 85
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -5,11 +5,18 @@ public class PlayerController : MonoBehaviour
 {
     [Header("Input Actions")]
     [SerializeField] private InputActionReference moveAction;
+    [SerializeField] private InputActionReference lookAction;
 
     [Header("Movement Settings")]
     [SerializeField] private float moveSpeed = 3f;
 
+    [Header("Look Settings")]
+    [SerializeField] private Transform playerCamera;
+    [SerializeField] private float mouseSensitivity = 0.1f;
+    [SerializeField] private float pitchLimit = 85f;
+
     private CharacterController controller;
+    private float pitch = 0f;
 
     private void Awake()
     {
@@ -19,17 +26,41 @@ public class PlayerController : MonoBehaviour
     private void OnEnable()
     {
         moveAction.action.Enable();
+        lookAction.action.Enable();
     }
     private void OnDisable()
     {
         moveAction.action.Disable();
+        lookAction.action.Disable();
     }
 
     private void Update()
+    {
+        HandleMove();
+        HandleLook();
+    }
+
+    private void HandleMove()
     {
         Vector2 moveInput = moveAction.action.ReadValue<Vector2>();
         Vector3 moveDirection = new Vector3(moveInput.x, 0f, moveInput.y);
         Vector3 displacement = moveDirection * moveSpeed * Time.deltaTime;
         controller.Move(displacement);
     }
+
+    private void HandleLook()
+    {
+        Vector2 lookInput = lookAction.action.ReadValue<Vector2>();
+        float mouseX = lookInput.x * mouseSensitivity;
+        float mouseY = lookInput.y * mouseSensitivity;
+
+        //수평방향
+        transform.Rotate(Vector3.up * mouseX);
+
+        //수직방향
+        pitch -= mouseY;
+        pitch = Mathf.Clamp(pitch, -pitchLimit, pitchLimit);
+        playerCamera.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+    }
+    
 }
