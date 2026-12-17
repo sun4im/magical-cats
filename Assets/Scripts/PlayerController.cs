@@ -27,6 +27,9 @@ public class PlayerController : MonoBehaviour
     {
         moveAction.action.Enable();
         lookAction.action.Enable();
+
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
     }
     private void OnDisable()
     {
@@ -36,14 +39,14 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
-        HandleMove();
         HandleLook();
+        HandleMove();
     }
 
     private void HandleMove()
     {
         Vector2 moveInput = moveAction.action.ReadValue<Vector2>();
-        Vector3 moveDirection = new Vector3(moveInput.x, 0f, moveInput.y);
+        Vector3 moveDirection = transform.right * moveInput.x + transform.forward * moveInput.y;
         Vector3 displacement = moveDirection * moveSpeed * Time.deltaTime;
         controller.Move(displacement);
     }
