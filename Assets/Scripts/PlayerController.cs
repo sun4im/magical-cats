@@ -39,6 +39,9 @@ public class PlayerController : MonoBehaviour
     {
         moveAction.action.Disable();
         lookAction.action.Disable();
+
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
     }
 
     private void Update()
