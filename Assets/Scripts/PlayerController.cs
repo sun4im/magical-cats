@@ -15,6 +15,10 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float mouseSensitivity = 0.1f;
     [SerializeField] private float pitchLimit = 85f;
 
+    [Header("Gravity Settings")]
+    [SerializeField] private float gravity = -9.8f;
+    private float verticalVelocity = 0;
+
     private CharacterController controller;
     private float pitch = 0f;
 
@@ -41,6 +45,7 @@ public class PlayerController : MonoBehaviour
     {
         HandleLook();
         HandleMove();
+        HandleGravity();
     }
 
     private void HandleMove()
@@ -66,4 +71,10 @@ public class PlayerController : MonoBehaviour
         playerCamera.localRotation = Quaternion.Euler(pitch, 0f, 0f);
     }
     
+    private void HandleGravity()
+    {
+        verticalVelocity += gravity * Time.deltaTime;
+        Vector3 displacement = Vector3.up * verticalVelocity * Time.deltaTime;
+        controller.Move(displacement);
+    }
 }
