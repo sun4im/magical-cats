@@ -44,15 +44,16 @@ public class PlayerController : MonoBehaviour
     private void Update()
     {
         HandleLook();
-        HandleMove();
         HandleGravity();
+        HandleMove();
     }
 
     private void HandleMove()
     {
         Vector2 moveInput = moveAction.action.ReadValue<Vector2>();
         Vector3 moveDirection = transform.right * moveInput.x + transform.forward * moveInput.y;
-        Vector3 displacement = moveDirection * moveSpeed * Time.deltaTime;
+        Vector3 velocity = moveDirection * moveSpeed + Vector3.up * verticalVelocity;
+        Vector3 displacement = velocity * Time.deltaTime;
         controller.Move(displacement);
     }
 
@@ -74,7 +75,5 @@ public class PlayerController : MonoBehaviour
     private void HandleGravity()
     {
         verticalVelocity += gravity * Time.deltaTime;
-        Vector3 displacement = Vector3.up * verticalVelocity * Time.deltaTime;
-        controller.Move(displacement);
     }
 }
