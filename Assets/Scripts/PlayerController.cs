@@ -17,10 +17,14 @@ public class PlayerController : MonoBehaviour
 
     [Header("Gravity Settings")]
     [SerializeField] private float gravity = -9.8f;
+
+    //reference
+    private CharacterController controller;
+
+    //runtime states
+    private float pitch = 0f;
     private float verticalVelocity = 0;
 
-    private CharacterController controller;
-    private float pitch = 0f;
 
     private void Awake()
     {
