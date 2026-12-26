@@ -72,9 +72,9 @@ public class PlayerController : MonoBehaviour
     {
         HandleLook();
         CheckGround();
+        HandleJump();
         HandleGravity();
         HandleMove();
-        HandleJump();
         
         Debug.Log(
         $"Grounded: {isGrounded}, " +
