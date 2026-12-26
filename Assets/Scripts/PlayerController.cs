@@ -6,6 +6,7 @@ public class PlayerController : MonoBehaviour
     [Header("Input Actions")]
     [SerializeField] private InputActionReference moveAction;
     [SerializeField] private InputActionReference lookAction;
+    [SerializeField] private InputActionReference jumpAction;
 
     [Header("Movement Settings")]
     [SerializeField] private float moveSpeed = 3f;
@@ -14,6 +15,9 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private Transform playerCamera;
     [SerializeField] private float mouseSensitivity = 0.1f;
     [SerializeField] private float pitchLimit = 85f;
+    [Header("jump Settings")]
+    [SerializeField] private float jumpHeight = 1.5f;
+    private float JumpVelocity => Mathf.Sqrt(-2f * gravity * jumpHeight);
 
     [Header("Gravity Settings")]
     [SerializeField] private float gravity = -9.8f;
@@ -38,7 +42,7 @@ public class PlayerController : MonoBehaviour
     private float verticalVelocity = 0;
     private bool isGrounded;
     private RaycastHit groundHit;
-    private float slopeAngle; //CharacterController에서 계산해주는데 굳이?? 뭐하러?? -> 각도에 따른 지면 판정
+    private float slopeAngle;
 
     private void Awake()
     {
@@ -49,6 +53,7 @@ public class PlayerController : MonoBehaviour
     {
         moveAction.action.Enable();
         lookAction.action.Enable();
+        jumpAction.action.Enable();
 
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
@@ -57,6 +62,7 @@ public class PlayerController : MonoBehaviour
     {
         moveAction.action.Disable();
         lookAction.action.Disable();
+        jumpAction.action.Disable();
 
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
@@ -68,6 +74,7 @@ public class PlayerController : MonoBehaviour
         CheckGround();
         HandleGravity();
         HandleMove();
+        HandleJump();
         
         Debug.Log(
         $"Grounded: {isGrounded}, " +
@@ -136,6 +143,15 @@ public class PlayerController : MonoBehaviour
         }
         verticalVelocity += gravity * Time.deltaTime;
     }
+
+    private void HandleJump()
+    {
+        if (!isGrounded || verticalVelocity > 0f) return;
+        if (jumpAction.action.WasPressedThisFrame())
+        {
+            verticalVelocity = JumpVelocity;
+        }
+    }
     
     private Vector3 GetGroundCastOrigin() //SphereCast 중심점 얻기
     {
@@ -145,42 +161,42 @@ public class PlayerController : MonoBehaviour
     }
 
     private void OnDrawGizmosSelected()
-{
-    if (controller == null)
     {
-        controller = GetComponent<CharacterController>();
+        if (controller == null)
+        {
+            controller = GetComponent<CharacterController>();
+        }
+
+        if (controller == null)
+            return;
+
+        Vector3 origin = GetGroundCastOrigin();
+
+        Vector3 end =
+            origin + Vector3.down * GroundCastDistance;
+
+        // 검사 시작 위치
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireSphere(origin, GroundCastRadius);
+
+        // 검사 종료 위치
+        Gizmos.color = isGrounded ? Color.green : Color.red;
+        Gizmos.DrawWireSphere(end, GroundCastRadius);
+
+        // 검사 방향
+        Gizmos.color = Color.white;
+        Gizmos.DrawLine(origin, end);
+
+        // 충돌 지점 및 법선 벡터
+        if (Application.isPlaying && groundHit.collider != null)
+        {
+            Gizmos.color = Color.cyan;
+            Gizmos.DrawSphere(groundHit.point, 0.025f);
+
+            Gizmos.DrawRay(
+                groundHit.point,
+                groundHit.normal * 0.5f
+            );
+        }
     }
-
-    if (controller == null)
-        return;
-
-    Vector3 origin = GetGroundCastOrigin();
-
-    Vector3 end =
-        origin + Vector3.down * GroundCastDistance;
-
-    // 검사 시작 위치
-    Gizmos.color = Color.yellow;
-    Gizmos.DrawWireSphere(origin, GroundCastRadius);
-
-    // 검사 종료 위치
-    Gizmos.color = isGrounded ? Color.green : Color.red;
-    Gizmos.DrawWireSphere(end, GroundCastRadius);
-
-    // 검사 방향
-    Gizmos.color = Color.white;
-    Gizmos.DrawLine(origin, end);
-
-    // 충돌 지점 및 법선 벡터
-    if (Application.isPlaying && groundHit.collider != null)
-    {
-        Gizmos.color = Color.cyan;
-        Gizmos.DrawSphere(groundHit.point, 0.025f);
-
-        Gizmos.DrawRay(
-            groundHit.point,
-            groundHit.normal * 0.5f
-        );
-    }
-}
 }
