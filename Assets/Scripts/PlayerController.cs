@@ -17,6 +17,18 @@ public class PlayerController : MonoBehaviour
 
     [Header("Gravity Settings")]
     [SerializeField] private float gravity = -9.8f;
+    [SerializeField] private float groundedVelocity = -2f;
+
+    [Header("Ground Check Setting")]
+    [SerializeField] private LayerMask groundLayer;
+    [SerializeField] private float groundRadiusOffset = 0.05f;
+    [SerializeField] private float groundCastOffset = 0.1f;
+    [SerializeField] private float groundCheckDistance = 0.08f;
+    private float GroundCastRadius => controller.radius - groundRadiusOffset;
+    private float GroundCastDistance => 
+    groundCastOffset 
+    + groundCheckDistance 
+    + groundRadiusOffset;
 
     //reference
     private CharacterController controller;
@@ -24,7 +36,9 @@ public class PlayerController : MonoBehaviour
     //runtime states
     private float pitch = 0f;
     private float verticalVelocity = 0;
-
+    private bool isGrounded;
+    private RaycastHit groundHit;
+    private float slopeAngle; //CharacterController에서 계산해주는데 굳이?? 뭐하러?? -> 각도에 따른 지면 판정
 
     private void Awake()
     {
@@ -51,8 +65,43 @@ public class PlayerController : MonoBehaviour
     private void Update()
     {
         HandleLook();
+        CheckGround();
         HandleGravity();
         HandleMove();
+        
+        Debug.Log(
+        $"Grounded: {isGrounded}, " +
+        $"Vertical Velocity: {verticalVelocity:F2}"
+        );
+    }
+
+    private void CheckGround()
+    {
+        Vector3 origin = GetGroundCastOrigin();
+
+        bool hasHit = Physics.SphereCast(
+            origin,
+            GroundCastRadius,
+            Vector3.down,
+            out groundHit,
+            GroundCastDistance,
+            groundLayer,
+            QueryTriggerInteraction.Ignore
+        );
+        
+        if (!hasHit)
+        {
+            isGrounded = false;
+            slopeAngle = 0;
+            return;
+        }        
+
+        slopeAngle = Vector3.Angle(
+            groundHit.normal,
+            Vector3.up
+        );
+
+        isGrounded = slopeAngle <= controller.slopeLimit;
     }
 
     private void HandleMove()
@@ -81,6 +130,57 @@ public class PlayerController : MonoBehaviour
     
     private void HandleGravity()
     {
+        if (isGrounded && verticalVelocity <= 0f){
+            verticalVelocity = groundedVelocity;
+            return;
+        }
         verticalVelocity += gravity * Time.deltaTime;
     }
+    
+    private Vector3 GetGroundCastOrigin() //SphereCast 중심점 얻기
+    {
+        Vector3 center = transform.TransformPoint(controller.center);
+        Vector3 bottomCenter = center - Vector3.up * (controller.height * 0.5f - controller.radius);
+        return bottomCenter + Vector3.up * groundCastOffset;
+    }
+
+    private void OnDrawGizmosSelected()
+{
+    if (controller == null)
+    {
+        controller = GetComponent<CharacterController>();
+    }
+
+    if (controller == null)
+        return;
+
+    Vector3 origin = GetGroundCastOrigin();
+
+    Vector3 end =
+        origin + Vector3.down * GroundCastDistance;
+
+    // 검사 시작 위치
+    Gizmos.color = Color.yellow;
+    Gizmos.DrawWireSphere(origin, GroundCastRadius);
+
+    // 검사 종료 위치
+    Gizmos.color = isGrounded ? Color.green : Color.red;
+    Gizmos.DrawWireSphere(end, GroundCastRadius);
+
+    // 검사 방향
+    Gizmos.color = Color.white;
+    Gizmos.DrawLine(origin, end);
+
+    // 충돌 지점 및 법선 벡터
+    if (Application.isPlaying && groundHit.collider != null)
+    {
+        Gizmos.color = Color.cyan;
+        Gizmos.DrawSphere(groundHit.point, 0.025f);
+
+        Gizmos.DrawRay(
+            groundHit.point,
+            groundHit.normal * 0.5f
+        );
+    }
+}
 }

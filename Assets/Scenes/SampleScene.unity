@@ -243,7 +243,7 @@ GameObject:
   - component: {fileID: 93047019}
   - component: {fileID: 93047018}
   - component: {fileID: 93047017}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Cube (4)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -668,7 +668,7 @@ GameObject:
   - component: {fileID: 885052244}
   - component: {fileID: 885052243}
   - component: {fileID: 885052242}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Quad (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -781,7 +781,7 @@ GameObject:
   - component: {fileID: 965200634}
   - component: {fileID: 965200633}
   - component: {fileID: 965200632}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Cube (3)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -893,7 +893,7 @@ GameObject:
   - component: {fileID: 989633743}
   - component: {fileID: 989633742}
   - component: {fileID: 989633741}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Quad
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1004,7 +1004,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1139391353}
   m_Layer: 0
-  m_Name: TemptMap
+  m_Name: TempMap
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1157,7 +1157,7 @@ GameObject:
   - component: {fileID: 1634445191}
   - component: {fileID: 1634445190}
   - component: {fileID: 1634445189}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Cube (2)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1410,7 +1410,7 @@ CharacterController:
   m_SlopeLimit: 45
   m_StepOffset: 0.3
   m_SkinWidth: 0.08
-  m_MinMoveDistance: 0.001
+  m_MinMoveDistance: 0
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!4 &1869366468
 Transform:
@@ -1446,6 +1446,13 @@ MonoBehaviour:
   playerCamera: {fileID: 330585546}
   mouseSensitivity: 0.1
   pitchLimit: 85
+  gravity: -9.8
+  groundLayer:
+    serializedVersion: 2
+    m_Bits: 64
+  groundRadiusOffset: 0.05
+  groundCastOffset: 0.1
+  groundCheckDistance: 0.08
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
